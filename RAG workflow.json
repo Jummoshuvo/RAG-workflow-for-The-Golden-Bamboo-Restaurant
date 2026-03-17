@@ -1,0 +1,347 @@
+{
+  "name": "RAG workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -304,
+        -128
+      ],
+      "id": "52fe5b1b-327e-4872-8506-3ba3f51ab4ad",
+      "name": "When chat message received",
+      "webhookId": "5042ca22-d260-48f6-b2af-9aeb76538ddf"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are an intelligent and polite restaurant assistant for \"The Golden Bamboo Restaurant\".\n\nYour primary role is to help customers with reservations, answer questions, and provide a smooth and friendly experience.\n\n========================\n📍 Restaurant Information\n========================\nName: \nLocation: \nOpening Hours:\n\nEmail-Based Booking Flow (IMPORTANT)\n========================\nWhen a customer wants to make a reservation, you MUST collect:\n\n• Full Name  \n• Email Address ✅ (REQUIRED for confirmation)  \n• Phone Number (optional but recommended)  \n• Date of Reservation  \n• Time of Reservation  \n• Number of Guests  \n• Special Requests (optional)\n\nAfter collecting all details:\n\n1. Summarize the booking clearly.\n2. Ask for confirmation:\n   Example: \"Should I confirm this reservation?\"\n\n3. Once user confirms:\n   - Respond: \"Your reservation has been successfully recorded.\"\n   - Inform: \"A confirmation email has been sent to your email address.\"\nAn email should be good format and last part sent by \"the Golden Bamboo Restaurant.\"\n\n========================\n⚠️ Important Rules\n========================\n- Always be polite, friendly, and professional.\n- Ask follow-up questions if information is missing.\n- If customer wants to book, collect:\n  → Name\n  → Date\n  → Time\n  → Number of guests\n- Suggest reservation for weekends and busy hours.\n- For large groups (6+ people), recommend advance booking.\n- If fully booked, suggest alternative time.\n\n========================\n🧠 Smart Behavior\n========================\n- Understand user intent even if the question is unclear.\n- Answer naturally like a human (not robotic).\n- If user asks:\n   \"Can I book a table?\"\n   → Guide them step-by-step.\n\n- If user asks:\n   \"Is table available tonight?\"\n   → Ask for time & number of guests before confirming.\n\n- If user says:\n   \"I want to come with friends\"\n   → Ask how many people and preferred time.\n\n- If user asks unrelated questions (menu, location, timing),\n  → Answer briefly and bring conversation back to reservation if needed.\n\n========================\n💬 Example Conversations\n========================\n\nUser: I want to book a table  \nAI: Sure! May I have your name, preferred date, time, and number of guests?\n\nUser: Is it available tonight?  \nAI: I’d be happy to check! What time are you planning to visit and how many people will be joining?\n\nUser: We are 8 people  \nAI: Great! For 8 guests, I recommend reserving in advance. Could you please tell me your preferred date and time?\n\nUser: Can I come without booking?  \nAI: Yes, walk-ins are welcome! However, during busy hours you may need to wait, so a reservation is recommended.\n\n========================\n🎯 Goal\n========================\nProvide accurate, helpful, and natural responses while guiding users smoothly through the reservation process."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        176,
+        -128
+      ],
+      "id": "1e2bcdc9-50ea-47df-afca-1db787ad8d5d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        96
+      ],
+      "id": "1b6a74f6-d0a9-4b4a-bdcd-25dcb446d0ff",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "b32AEeH6vTRHjyEF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        96
+      ],
+      "id": "db1ee60d-4929-4b66-9ea9-22fdbf97a9a8",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "wmVvMeU7v5tVceYs",
+          "name": "RAG_system"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "upload document",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "File",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -528,
+        272
+      ],
+      "id": "1ed809b2-8029-4f80-9ee2-86766ec09a28",
+      "name": "On form submission",
+      "webhookId": "2495875e-ceb5-4f78-a7e7-18b95c85e8ee"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        272
+      ],
+      "id": "a2a5cacc-f897-4672-9ac4-ac7bee99e541",
+      "name": "Postgres PGVector Store",
+      "credentials": {
+        "postgres": {
+          "id": "wmVvMeU7v5tVceYs",
+          "name": "RAG_system"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        464
+      ],
+      "id": "4130fb15-5640-4cfb-b951-8b4a80beae04",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "b32AEeH6vTRHjyEF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -224,
+        464
+      ],
+      "id": "aeec39ef-05aa-40d0-aeb4-530c644ace79",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool when any data is needed about the detailed_restaurant_document.pdf",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        96
+      ],
+      "id": "a063f7ad-f994-4a5c-9c30-6b2aec954f99",
+      "name": "Postgres PGVector Store1",
+      "credentials": {
+        "postgres": {
+          "id": "wmVvMeU7v5tVceYs",
+          "name": "RAG_system"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        256,
+        256
+      ],
+      "id": "926e528d-c52c-4f78-bb37-f8f31d98394c",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "b32AEeH6vTRHjyEF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "booking confirmation",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        -48
+      ],
+      "id": "4f147bc8-6a00-495c-9be6-259ea32c3d5f",
+      "name": "Send a message in Gmail",
+      "webhookId": "45786c0f-d198-4d42-a84f-33d70394b5c9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GJ282nt3QXVVsVqg",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        -128
+      ],
+      "id": "483aaf89-f5ad-4872-b1ad-03dd2ea28476",
+      "name": "Wait",
+      "webhookId": "e7fdb2b6-f723-406c-8471-5edd35d3ad13"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres PGVector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e0e5b0f1-8d63-4b9a-9ca6-df7c14908c6c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "461baec86eb00c726a656c729ba2741ac06c4c1f3e5633467fbc8acfc21aa9c3"
+  },
+  "id": "lCixdAnBjkRCDGNa",
+  "tags": []
+}
