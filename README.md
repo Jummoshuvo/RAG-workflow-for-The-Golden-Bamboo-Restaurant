@@ -1,6 +1,6 @@
 🍽️ RAG-Based AI Chatbot for The Golden Bamboo Restaurant
 
-An AI-powered chatbot built with n8n and Gemini/OpenAI API to provide automated customer support and intelligent responses for The Golden Bamboo Restaurant.
+An AI-powered chatbot built with n8n and Gemini API to provide automated customer support and intelligent responses for The Golden Bamboo Restaurant.
 
 ✨ Features
 
@@ -36,4 +36,4 @@ Optional Logging – Store conversations for analytics and improvement
 
 Clone the repository:
 
-git clone https://github.com/Jummoshuvo/golden-bamboo-rag-chatbot.git
+git clone(https://github.com/Jummoshuvo/RAG-workflow-for-The-Golden-Bamboo-Restaurant.git)
